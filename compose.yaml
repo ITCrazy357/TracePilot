@@ -10,7 +10,9 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # Keep the pre-Phase-09 volume untouched; it contains a V4 checksum
+      # that does not match the current migration source.
+      - postgres_data_rebuilt:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -28,7 +30,7 @@ services:
       - "127.0.0.1:${RABBITMQ_PORT:-5673}:5672"
       - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15673}:15672"
     volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_data_rebuilt:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
       interval: 5s
@@ -37,5 +39,5 @@ services:
       start_period: 20s
 
 volumes:
-  postgres_data:
-  rabbitmq_data:
+  postgres_data_rebuilt:
+  rabbitmq_data_rebuilt:

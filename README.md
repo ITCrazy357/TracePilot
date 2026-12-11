@@ -88,7 +88,7 @@ Kỳ vọng `status = UP`. Health tổng hợp kiểm tra kết nối PostgreSQL
 | RabbitMQ AMQP | `127.0.0.1:5673` | `RABBITMQ_USER` / `RABBITMQ_PASSWORD` trong `.env` |
 | RabbitMQ Management | http://127.0.0.1:15673 | Cùng tài khoản RabbitMQ trong `.env` |
 
-Tất cả port chỉ bind loopback. Các port có thể sửa trong `.env`. Credential PostgreSQL/RabbitMQ được dùng khi khởi tạo volume lần đầu; sửa mật khẩu trong `.env` sau đó không tự đổi tài khoản trong volume đã có. Tài khoản PostgreSQL local có quyền tạo extension; môi trường triển khai cần tách tài khoản migration và tài khoản ứng dụng.
+Tất cả port chỉ bind loopback. Các port có thể sửa trong `.env`. Compose local hiện dùng volume `tracepilot_postgres_data_rebuilt` và `tracepilot_rabbitmq_data_rebuilt` để tạo schema sạch tương thích với migration hiện tại; volume cũ được giữ nguyên để không mất dữ liệu. Credential PostgreSQL/RabbitMQ được dùng khi khởi tạo volume lần đầu; sửa mật khẩu trong `.env` sau đó không tự đổi tài khoản trong volume đã có. Tài khoản PostgreSQL local có quyền tạo extension; môi trường triển khai cần tách tài khoản migration và tài khoản ứng dụng.
 
 ## Lệnh hằng ngày
 
