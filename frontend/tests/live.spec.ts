@@ -116,7 +116,7 @@ test("two tabs recover one expired session with a single token rotation", async 
   });
   await Promise.all([page.goto("/account"), secondTab.goto("/account")]);
   for (const tab of [page, secondTab]) {
-    await expect(tab.getByText(email, { exact: true })).toBeVisible();
+    await expect(tab.getByRole("definition").filter({ hasText: email })).toHaveText(email);
   }
   expect(refreshRequests).toBe(1);
 });
