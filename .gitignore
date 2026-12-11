@@ -24,6 +24,7 @@ compose.shipping.local.yaml
 *.pfx
 *.jks
 *.keystore
+*.dump
 
 .DS_Store
 Thumbs.db

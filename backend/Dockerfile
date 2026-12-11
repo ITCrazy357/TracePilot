@@ -18,9 +18,9 @@ COPY --from=build /build/target/tracepilot-backend-0.0.1-SNAPSHOT.jar app.jar
 ARG SOURCE_REVISION=worktree
 LABEL org.opencontainers.image.title="TracePilot backend" \
       org.opencontainers.image.revision=$SOURCE_REVISION
-ENV SERVER_ADDRESS=0.0.0.0 SERVER_PORT=8080
+ENV SERVER_ADDRESS=0.0.0.0
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=12 \
-    CMD curl --fail --silent --max-time 4 http://127.0.0.1:8080/actuator/health/readiness > /dev/null || exit 1
+    CMD curl --fail --silent --max-time 4 "http://127.0.0.1:${SERVER_PORT:-${PORT:-8080}}/actuator/health/readiness" > /dev/null || exit 1
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

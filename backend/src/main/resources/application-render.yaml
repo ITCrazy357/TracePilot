@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:5432/tracepilot?sslmode=verify-full&sslrootcert=/etc/secrets/oracle-ca.crt
+    username: tracepilot_app
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 0
+  ssl:
+    bundle:
+      pem:
+        oracle:
+          truststore:
+            certificate: file:/etc/secrets/oracle-ca.crt
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: 5671
+    username: tracepilot
+    ssl:
+      enabled: true
+      bundle: oracle
+      validate-server-certificate: true
+      verify-hostname: true
+
+server:
+  address: 0.0.0.0
+  port: ${PORT:10000}
