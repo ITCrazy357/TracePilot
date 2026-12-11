@@ -489,6 +489,14 @@ summary:focus-visible {
 .knowledge-fields textarea:disabled {
   background: #edf3f8;
 }
+.workspace-rename {
+  margin-top: 6px;
+  padding: 6px 0;
+  height: auto;
+  font-size: 11px;
+  justify-content: flex-start;
+}
+
 .github-selection-list {
   max-height: 320px;
   overflow-y: auto;

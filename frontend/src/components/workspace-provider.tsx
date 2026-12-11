@@ -19,6 +19,7 @@ interface WorkspaceContextValue {
   reload: () => void;
   reloadMembers: () => void;
   created: (workspace: Workspace) => void;
+  renamed: (workspace: Workspace) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -116,6 +117,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         reload,
         reloadMembers: () => setVersion((value) => value + 1),
         created,
+        renamed: (current) => {
+          setWorkspaces((list) => list.map((item) => (item.id === current.id ? current : item)));
+          setWorkspace((previous) => (previous?.id === current.id ? current : previous));
+        },
       }}
     >
       {children}

@@ -19,6 +19,10 @@ public final class WorkspaceDtos {
     public record AddMemberRequest(@NotNull UUID userId, @NotNull WorkspaceRole role) {
     }
 
+    public record RenameWorkspaceRequest(@NotBlank @Size(max = 120) String name,
+                                         @NotBlank @Size(max = 120) String expectedName) {
+    }
+
     public record ChangeRoleRequest(@NotNull WorkspaceRole role) {
     }
 

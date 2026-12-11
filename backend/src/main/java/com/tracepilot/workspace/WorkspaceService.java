@@ -70,6 +70,28 @@ public class WorkspaceService {
     }
 
     @Transactional
+    public WorkspaceResponse rename(UUID actorId, UUID workspaceId, WorkspaceDtos.RenameWorkspaceRequest request) {
+        var workspace = workspaceRepository.findForUpdate(workspaceId).orElseThrow(WorkspaceService::notFound);
+        var membership = requireMembership(workspaceId, actorId);
+        if (membership.getRole() != OWNER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the workspace owner can rename it.");
+        }
+        var name = request.name().strip();
+        if (name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Workspace name must not be blank.");
+        }
+        if (workspace.getName().equals(name)) {
+            return WorkspaceResponse.from(workspace);
+        }
+        if (!workspace.getName().equals(request.expectedName())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Workspace name changed. Reload before renaming.");
+        }
+        workspace.rename(name, clock.instant());
+        audit.record(workspaceId, actorId, AuditAction.WORKSPACE_RENAMED, workspaceId, Map.of());
+        return WorkspaceResponse.from(workspace);
+    }
+
+    @Transactional
     public MemberResponse addMember(UUID actorId, UUID workspaceId, AddMemberRequest request) {
         lockWorkspace(workspaceId);
         var actorMembership = requireMembership(workspaceId, actorId);

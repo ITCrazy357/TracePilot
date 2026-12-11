@@ -2,6 +2,7 @@ package com.tracepilot.audit;
 
 public enum AuditAction {
     WORKSPACE_CREATED("WORKSPACE"),
+    WORKSPACE_RENAMED("WORKSPACE"),
     MEMBER_ADDED("MEMBERSHIP"),
     MEMBER_ROLE_CHANGED("MEMBERSHIP"),
     MEMBER_REMOVED("MEMBERSHIP"),

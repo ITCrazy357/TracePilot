@@ -44,6 +44,11 @@ public class Workspace {
         return name;
     }
 
+    public void rename(String name, Instant now) {
+        this.name = name;
+        this.updatedAt = now;
+    }
+
     public String getSlug() {
         return slug;
     }

@@ -54,6 +54,12 @@ public class WorkspaceController {
         return workspaceService.listMembers(UUID.fromString(jwt.getSubject()), id);
     }
 
+    @PatchMapping("/{id}")
+    public WorkspaceResponse rename(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                     @Valid @RequestBody WorkspaceDtos.RenameWorkspaceRequest request) {
+        return workspaceService.rename(UUID.fromString(jwt.getSubject()), id, request);
+    }
+
     @PostMapping("/{id}/members")
     @ResponseStatus(HttpStatus.CREATED)
     public MemberResponse add(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,

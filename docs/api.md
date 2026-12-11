@@ -14,6 +14,7 @@ Request mutation qua Next cần `Origin` đúng `APP_ORIGIN`, content-type JSON 
 | POST | `/auth/logout` | `{refreshToken}` → 204; Next lấy token từ cookie |
 | GET | `/auth/me` | User hiện tại |
 | GET / POST | `/workspaces` | Danh sách / `{name,slug}` tạo workspace, creator thành OWNER |
+| PATCH | `/workspaces/{id}` | OWNER đổi tên qua `{name,expectedName}`; giữ slug, trả `409` nếu tên đã đổi bởi người khác |
 | GET | `/workspaces/{workspaceId}` | Membership ACTIVE; không có quyền trả 404 |
 | GET / POST | `/workspaces/{workspaceId}/members` | Danh sách / `{userId,role}` thêm thành viên theo quyền quản lý |
 | PATCH / DELETE | `/workspaces/{workspaceId}/members/{userId}` | `{role}` / xóa membership; không tự nâng lên OWNER |

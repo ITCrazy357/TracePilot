@@ -48,8 +48,12 @@ test("live registration, login, reload and logout through the UI", async ({ page
     .getByRole("button", { name: "Tạo workspace", exact: true })
     .click();
   await expect(page.locator(".workspace-context")).toHaveText("Live UI Workspace");
+  await page.getByRole("button", { name: "Đổi tên workspace", exact: true }).click();
+  await page.getByLabel("Tên workspace mới", { exact: true }).fill("Renamed UI Workspace");
+  await page.getByRole("button", { name: "Lưu tên workspace", exact: true }).click();
+  await expect(page.locator(".workspace-context")).toHaveText("Renamed UI Workspace");
   await page.reload();
-  await expect(page.locator(".workspace-context")).toHaveText("Live UI Workspace");
+  await expect(page.locator(".workspace-context")).toHaveText("Renamed UI Workspace");
   await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect(

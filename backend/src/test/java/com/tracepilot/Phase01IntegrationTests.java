@@ -168,6 +168,36 @@ class Phase01IntegrationTests {
     }
 
     @Test
+    void onlyOwnerCanRenameWorkspaceAndStaleNamesDoNotOverwriteIt() throws Exception {
+        var owner = createAccount();
+        var member = createAccount();
+        var outsider = createAccount();
+        var workspaceId = createWorkspace(owner);
+        var path = "/workspaces/" + workspaceId;
+        var initial = body(call("GET", path, owner.access(), null));
+        var originalName = initial.path("name").asString();
+        var rename = Map.of("name", "  Renamed workspace  ", "expectedName", originalName);
+
+        assertThat(call("POST", path + "/members", owner.access(), Map.of("userId", member.id(), "role", "MEMBER"))
+            .statusCode()).isEqualTo(201);
+        assertThat(call("PATCH", path, outsider.access(), rename).statusCode()).isEqualTo(404);
+        assertThat(call("PATCH", path, member.access(), rename).statusCode()).isEqualTo(403);
+
+        var response = call("PATCH", path, owner.access(), rename);
+        assertThat(response.statusCode()).isEqualTo(200);
+        var renamed = body(response);
+        assertThat(renamed.path("name").asString()).isEqualTo("Renamed workspace");
+        assertThat(renamed.path("slug").asString()).isEqualTo(initial.path("slug").asString());
+        assertThat(call("PATCH", path, owner.access(), rename).statusCode()).isEqualTo(200);
+        assertThat(call("PATCH", path, owner.access(), Map.of("name", "Stale edit", "expectedName", originalName))
+            .statusCode()).isEqualTo(409);
+        assertThat(body(call("GET", path, member.access(), null)).path("name").asString())
+            .isEqualTo("Renamed workspace");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE workspace_id = ? AND action = ?",
+            Integer.class, UUID.fromString(workspaceId), "WORKSPACE_RENAMED")).isEqualTo(1);
+    }
+
+    @Test
     void workspaceCreationIsAtomicAndReadsAreTenantScoped() throws Exception {
         var owner = createAccount();
         var outsider = createAccount();

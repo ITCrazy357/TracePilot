@@ -24,6 +24,7 @@ import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "./auth-provider";
 import { Brand } from "./brand";
 import { CreateWorkspace } from "./create-workspace";
+import { RenameWorkspace } from "./rename-workspace";
 import { WorkspaceProvider, useWorkspace } from "./workspace-provider";
 import { Button } from "./ui/button";
 import { ErrorNotice, Loading } from "./ui/states";
@@ -156,6 +157,7 @@ function Shell({ children }: { children: ReactNode }) {
             </select>
             <ChevronDown size={16} aria-hidden="true" />
           </div>
+          <RenameWorkspace key={selectedId} />
         </div>
         <div className="sidebar-label nav-label">QUẢN LÝ</div>
         <nav aria-label="Điều hướng chính" className="main-nav">

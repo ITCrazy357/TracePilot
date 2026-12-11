@@ -43,6 +43,7 @@ const routes: Record<string, RegExp[]> = {
     new RegExp(`^${workspace}/operations/outbox/${uuid}/retry$`),
   ],
   PATCH: [
+    new RegExp(`^${workspace}$`),
     new RegExp(`^${knowledge}/${uuid}$`),
     new RegExp(`^${workspace}/members/${uuid}$`),
     new RegExp(`^${incidents}/${uuid}/(status|assignee)$`),

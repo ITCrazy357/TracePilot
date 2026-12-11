@@ -20,6 +20,7 @@ const eventLabels: Record<string, string> = {
 };
 const actionLabels: Record<string, string> = {
   WORKSPACE_CREATED: "Tạo workspace",
+  WORKSPACE_RENAMED: "Đổi tên workspace",
   MEMBER_ADDED: "Thêm thành viên",
   MEMBER_ROLE_CHANGED: "Đổi quyền thành viên",
   MEMBER_REMOVED: "Xóa thành viên",
