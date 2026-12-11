@@ -31,6 +31,7 @@ Thumbs.db
 # Next.js frontend and local browser-test output
 **/node_modules/
 frontend/.next/
+frontend/next-env.d.ts
 frontend/out/
 frontend/*.tsbuildinfo
 frontend/playwright-report/
