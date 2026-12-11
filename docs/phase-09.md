@@ -37,7 +37,7 @@ GitHub/AI/RAG mặc định tắt. Một dashboard trống không phải lỗi i
 
 ## Đóng gói và ranh giới kiểm chứng
 
-Backend build bằng JDK 21/Maven Wrapper, runtime JRE 21. Frontend dùng Next standalone và copy static assets. Runtime backend UID 10001/frontend UID 1000, root filesystem read-only và `/tmp` là tmpfs; đã kiểm tra qua container thật. Env/private keys/local build output nằm ngoài build context. Frontend chỉ nhận BACKEND_URL/APP_ORIGIN; không nhận khóa ký JWT, DB password hoặc AI key.
+Backend build bằng image Maven 3.10.0/JDK 21 đã khóa digest, runtime JRE 21. Maven Wrapper vẫn dùng cho kiểm thử CI và phát triển local. Frontend dùng Next standalone và copy static assets. Runtime backend UID 10001/frontend UID 1000, root filesystem read-only và `/tmp` là tmpfs; đã kiểm tra qua container thật. Env/private keys/local build output nằm ngoài build context. Frontend chỉ nhận BACKEND_URL/APP_ORIGIN; không nhận khóa ký JWT, DB password hoặc AI key.
 
 Healthcheck backend dùng readiness gồm DB/RabbitMQ; frontend healthcheck xác nhận Next phục vụ trang login. `depends_on: service_healthy` giúp sắp thứ tự lúc `compose up`. Cả bốn dịch vụ dùng `restart: unless-stopped` để tự chạy lại khi tiến trình thoát hoặc Docker khởi động lại. Container đang chạy nhưng `unhealthy` cần cảnh báo và xử lý riêng. Kiểm tra readiness sau reboot và theo dõi outbox/retry theo Phase 08.
 

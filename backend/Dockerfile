@@ -1,14 +1,10 @@
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69 AS build
+FROM maven:3.10.0-eclipse-temurin-21@sha256:3e18d95a0a49d18aa5b075e5ee3c30a98078c382850467dcd4caa49bb7dc4038 AS build
 WORKDIR /build
-COPY .mvn .mvn
-COPY mvnw pom.xml ./
-RUN chmod +x mvnw
+COPY pom.xml ./
 COPY src/main src/main
 # Tests run separately against real Testcontainers in CI; image builds need no Docker socket.
-RUN --mount=type=cache,target=/root/.m2 \
-    (./mvnw --version || (sleep 2 && ./mvnw --version) || (sleep 5 && ./mvnw --version)) \
-    && ./mvnw -B -ntp -Dmaven.test.skip=true package
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
