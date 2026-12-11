@@ -5,7 +5,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +42,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
@@ -49,6 +52,7 @@ import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.Mockito.doReturn;
 
 @Import(TestcontainersConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -87,6 +91,8 @@ class Phase08IntegrationTests {
     BacklogMetrics metrics;
     @Autowired
     MeterRegistry meters;
+    @MockitoSpyBean
+    Clock clock;
     @Value("${local.server.port}")
     int port;
     private Account owner;
@@ -243,6 +249,7 @@ class Phase08IntegrationTests {
 
     @Test
     void concurrentRateRequestsShareAnAtomicLimitWithoutStoringTheirIdentity() throws Exception {
+        doReturn(Instant.now()).when(clock).instant();
         var accepted = new ArrayList<Future<Boolean>>();
         try (var executor = Executors.newFixedThreadPool(8)) {
             for (int index = 0; index < 20; index++) {
@@ -270,6 +277,9 @@ class Phase08IntegrationTests {
 
     @Test
     void loginLimitPersistsAcrossRejectedCredentialsAndNormalizesAccountNames() throws Exception {
+        // Keep the requests in one fixed window, then verify that the next window resets it.
+        var now = Instant.now();
+        doReturn(now).when(clock).instant();
         var email = UUID.randomUUID() + "@example.test";
         for (int index = 0; index < 3; index++) {
             assertThat(call("POST", "/api/v1/auth/login", null,
@@ -280,10 +290,14 @@ class Phase08IntegrationTests {
         assertThat(rejected.statusCode()).isEqualTo(429);
         assertThat(Long.parseLong(rejected.headers().firstValue("Retry-After").orElseThrow())).isBetween(1L, 300L);
         assertThat(rejected.body()).doesNotContain(email);
+        doReturn(now.plusSeconds(300)).when(clock).instant();
+        assertThat(call("POST", "/api/v1/auth/login", null, Map.of("email", email, "password", "Wrong-password!"))
+            .statusCode()).isEqualTo(401);
     }
 
     @Test
     void authenticatedReadsAreLimitedPerUserWhileHealthRemainsAvailable() throws Exception {
+        doReturn(Instant.now()).when(clock).instant();
         for (int index = 0; index < 5; index++) {
             assertThat(call("GET", base() + "/operations", owner.accessToken(), null).statusCode()).isEqualTo(200);
         }
