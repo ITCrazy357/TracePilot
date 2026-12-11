@@ -6,7 +6,9 @@ COPY mvnw pom.xml ./
 RUN chmod +x mvnw
 COPY src/main src/main
 # Tests run separately against real Testcontainers in CI; image builds need no Docker socket.
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -ntp -Dmaven.test.skip=true package
+RUN --mount=type=cache,target=/root/.m2 \
+    (./mvnw --version || (sleep 2 && ./mvnw --version) || (sleep 5 && ./mvnw --version)) \
+    && ./mvnw -B -ntp -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
