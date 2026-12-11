@@ -78,21 +78,22 @@ test("live BFF preserves retry-after and request ID for a throttled account", as
   request,
 }) => {
   const email = `rate-fixture-${randomUUID()}@example.test`;
-  for (let index = 0; index < 10; index++) {
-    expect(
-      (
-        await request.post("/api/auth/login", {
-          headers,
-          data: { email, password: "Wrong-password!" },
-        })
-      ).status(),
-    ).toBe(401);
+  const attemptLogin = () =>
+    request.post("/api/auth/login", {
+      headers,
+      data: { email, password: "Wrong-password!" },
+    });
+  let rejected;
+  for (let attempt = 0; attempt < 21; attempt++) {
+    const response = await attemptLogin();
+    if (response.status() === 429) {
+      expect(attempt).toBeGreaterThanOrEqual(10);
+      rejected = response;
+      break;
+    }
+    expect(response.status()).toBe(401);
   }
-  const rejected = await request.post("/api/auth/login", {
-    headers,
-    data: { email, password: "Wrong-password!" },
-  });
-  expect(rejected.status()).toBe(429);
+  if (!rejected) throw new Error("Expected the account limit to return 429.");
   expect(Number(rejected.headers()["retry-after"])).toBeGreaterThan(0);
   expect(rejected.headers()["x-request-id"]).toMatch(requestId);
   expect(rejected.headers()["cache-control"]).toBe("no-store");

@@ -14,13 +14,16 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     // Traces may contain auth cookies and request passwords. Keep them disabled.
     trace: "off",
-    screenshot: "only-on-failure",
+    screenshot: process.env.TRACEPILOT_LIVE === "1" ? "off" : "only-on-failure",
   },
-  webServer: {
-    command: "npm run dev -- --port 3000",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    env: { APP_ORIGIN: baseURL },
-  },
+  webServer:
+    process.env.PLAYWRIGHT_REUSE_SERVER === "1"
+      ? undefined
+      : {
+          command: "npm run dev -- --port 3000",
+          url: baseURL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          env: { APP_ORIGIN: baseURL },
+        },
 });

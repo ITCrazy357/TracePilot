@@ -193,22 +193,22 @@ async function main() {
   );
   await expectStatus(await owner.call("/api/backend/actuator/metrics"), 404);
   const unknown = `rate-${randomUUID()}@example.test`;
-  for (let index = 0; index < 10; index++) {
-    await expectStatus(
-      await owner.call("/api/auth/login", {
-        method: "POST",
-        body: { email: unknown, password: "Wrong-password!" },
-      }),
-      401,
-    );
+  const attemptLogin = () => owner.call("/api/auth/login", {
+    method: "POST",
+    body: { email: unknown, password: "Wrong-password!" },
+  });
+  // A run can cross a fixed five-minute bucket. Require throttling within at most two buckets.
+  let throttled;
+  for (let attempt = 0; attempt < 21; attempt++) {
+    const response = await attemptLogin();
+    if (response.status === 429) {
+      assert(attempt >= 10, "Account throttled before using its ten login attempts.");
+      throttled = response;
+      break;
+    }
+    await expectStatus(response, 401);
   }
-  const throttled = await expectStatus(
-    await owner.call("/api/auth/login", {
-      method: "POST",
-      body: { email: unknown, password: "Wrong-password!" },
-    }),
-    429,
-  );
+  assert(throttled, "Expected the account limit to return 429.");
   assert(Number(throttled.headers.get("retry-after")) > 0);
   assert.match(throttled.headers.get("x-request-id"), requestId);
   const metrics = [

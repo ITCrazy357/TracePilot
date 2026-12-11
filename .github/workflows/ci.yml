@@ -88,13 +88,29 @@ jobs:
         shell: pwsh
         run: ./scripts/shipping.ps1 -Task up -Project tracepilot-ci
       - name: Verify actual container auth, audit and isolation
-        run: node scripts/shipping-smoke.mjs
+        run: node scripts/shipping-smoke.mjs --samples 5
+      - name: Verify live browser flows against the shipping containers
+        working-directory: frontend
+        env:
+          FRONTEND_URL: http://127.0.0.1:13000
+          TRACEPILOT_LIVE: "1"
+          PLAYWRIGHT_REUSE_SERVER: "1"
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:live
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: container-smoke-results
           path: .verification/phase09/smoke.json
           include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: container-browser-results
+          path: frontend/playwright-report/
           retention-days: 7
       - name: Stop the CI stack
         if: always()

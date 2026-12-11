@@ -3,6 +3,7 @@ name: tracepilot-shipping
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg16-trixie
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-tracepilot}
       POSTGRES_USER: ${POSTGRES_USER:-tracepilot}
@@ -18,6 +19,7 @@ services:
 
   rabbitmq:
     image: rabbitmq:4.4.0-management
+    restart: unless-stopped
     hostname: tracepilot-shipping-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-tracepilot}
@@ -33,6 +35,7 @@ services:
     networks: [data]
 
   backend:
+    restart: unless-stopped
     build:
       context: ./backend
       args:
@@ -62,6 +65,7 @@ services:
     networks: [web, data]
 
   frontend:
+    restart: unless-stopped
     build:
       context: ./frontend
       args:
