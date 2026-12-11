@@ -105,6 +105,22 @@ test("live client restores an expired access cookie using refresh", async ({ pag
   expect(await page.evaluate(() => localStorage.getItem("accessToken"))).toBeNull();
 });
 
+test("two tabs recover one expired session with a single token rotation", async ({ page }) => {
+  const { email } = await registerAndLogin(page.request);
+  const secondTab = await page.context().newPage();
+  await page.context().clearCookies({ name: "tp_access" });
+  let refreshRequests = 0;
+  await page.context().route("**/api/auth/refresh", async (route) => {
+    refreshRequests++;
+    await route.continue();
+  });
+  await Promise.all([page.goto("/account"), secondTab.goto("/account")]);
+  for (const tab of [page, secondTab]) {
+    await expect(tab.getByText(email, { exact: true })).toBeVisible();
+  }
+  expect(refreshRequests).toBe(1);
+});
+
 test("live workspace isolation and membership permissions survive the proxy", async ({
   request,
   playwright,

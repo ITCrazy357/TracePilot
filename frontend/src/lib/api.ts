@@ -71,9 +71,20 @@ const details: Record<string, string> = {
 
 let refreshPending: Promise<Response> | null = null;
 
+async function renewSession() {
+  if (!navigator.locks) return fetch("/api/auth/refresh", { method: "POST" });
+
+  // Another tab may already have rotated the cookie through a different server instance.
+  return navigator.locks.request("tracepilot-session-refresh", async () => {
+    const session = await fetch("/api/auth/me", { cache: "no-store" });
+    if (session.status !== 401) return session;
+    return fetch("/api/auth/refresh", { method: "POST" });
+  });
+}
+
 async function refresh() {
   if (!refreshPending) {
-    refreshPending = fetch("/api/auth/refresh", { method: "POST" }).finally(() => {
+    refreshPending = renewSession().finally(() => {
       refreshPending = null;
     });
   }

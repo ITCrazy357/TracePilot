@@ -12,6 +12,8 @@ import {
   refreshSession,
 } from "@/lib/server/backend";
 
+export const maxDuration = 120;
+
 type Context = { params: Promise<{ action: string }> };
 
 export async function GET(request: NextRequest, context: Context) {

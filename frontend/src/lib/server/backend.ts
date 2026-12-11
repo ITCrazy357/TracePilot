@@ -41,7 +41,9 @@ export async function backend(path: string, init: RequestInit = {}) {
     ? 180_000
     : /\/knowledge-articles\/(?:search|[0-9a-f-]+\/approve)$/i.test(path)
       ? 45_000
-      : 15_000;
+      : process.env.VERCEL === "1"
+        ? 90_000
+        : 15_000;
   try {
     return await fetch(`${base}/api/v1/${path}`, {
       ...init,

@@ -8,6 +8,9 @@ import {
   readJson,
 } from "@/lib/server/backend";
 
+// Spring caps notification streams at 180 seconds. Leave room for a cold backend.
+export const maxDuration = 300;
+
 const uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const workspace = `workspaces/${uuid}`;
 const runs = `${workspace}/repositories/${uuid}/workflow-runs`;
